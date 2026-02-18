@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lost & Found - Realtime DB</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </head>
+
+  <body>
+    <div id="cursor-spotlight"></div>
+    <div id="loading" class="hidden">กำลังโหลดข้อมูล...</div>
+
+    <div id="authContainer" class="hidden">
+      <div class="full-screen">
+        <!-- Login Card -->
+        <div id="loginCard" class="login-card">
+          <img
+            src="logo/624064616_1579220146676651_1747012832823948252_n.jpg"
+            alt="Logo"
+            class="site-logo-large"
+          />
+          <h2>LOST & FOUND</h2>
+          <p>ของใคร ใครก็รัก</p>
+          <input
+            type="text"
+            id="loginInput"
+            placeholder="อีเมล หรือ รหัสนักเรียน"
+          />
+          <input type="password" id="loginPassword" placeholder="รหัสผ่าน" />
+
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: flex-start;
+              margin: 10px 0;
+            "
+          >
+            <input
+              type="checkbox"
+              id="rememberMe"
+              style="width: auto; margin-right: 8px"
+            />
+            <label
+              for="rememberMe"
+              style="font-size: 0.9rem; color: #555; cursor: pointer"
+              >จำฉันไว้ในระบบ</label
+            >
+          </div>
+
+          <button class="btn-login" onclick="handleLogin()">เข้าสู่ระบบ</button>
+          <p style="margin-top: 15px; font-size: 0.9rem">
+            ยังไม่มีบัญชี? <a href="#" onclick="showRegister()">ลงทะเบียน</a>
+          </p>
+          <button
+            class="btn-secondary"
+            onclick="
+              document.getElementById('authContainer').classList.add('hidden')
+            "
+            style="margin-top: 10px; width: 100%; font-size: 0.9rem"
+          >
+            เข้าใช้งานแบบไม่ Login
+          </button>
+          <button
+            class="btn-secondary"
+            onclick="showGuestReportOptions()"
+            style="
+              margin-top: 20px;
+              width: 100%;
+              font-size: 0.85rem;
+              background: #f8fafc;
+              border: 1px dashed #cbd5e1;
+            "
+          >
+            หากท่านไม่สะดวกสมัครสมาชิกในตอนนี้ท่านสามารถแจ้งรายงานได้ที่นี่
+          </button>
+        </div>
+
+        <!-- Register Card -->
+        <div id="registerCard" class="login-card hidden">
+          <img
+            src="logo/624064616_1579220146676651_1747012832823948252_n.jpg"
+            alt="Logo"
+            class="site-logo-large"
+          />
+          <h2>ลงทะเบียน</h2>
+          <p>สมัคสมาชิกใหม่</p>
+          <input type="email" id="regEmail" placeholder="อีเมล (@gmail.com)" />
+          <input type="text" id="regName" placeholder="ชื่อ" />
+          <input type="text" id="regSurname" placeholder="นามสกุล" />
+          <div style="display: flex; gap: 10px">
+            <select
+              id="regLevel"
+              style="
+                margin: 10px 0;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                flex: 1;
+              "
+            >
+              <option value="" disabled selected>ชั้น</option>
+              <option value="ม.1">ม.1</option>
+              <option value="ม.2">ม.2</option>
+              <option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option>
+              <option value="ม.5">ม.5</option>
+              <option value="ม.6">ม.6</option>
+            </select>
+            <input
+              type="text"
+              id="regRoom"
+              placeholder="ห้อง (เช่น 1)"
+              style="margin: 10px 0"
+            />
+            <input
+              type="text"
+              id="regNo"
+              placeholder="เลขที่"
+              style="margin: 10px 0"
+            />
+          </div>
+          <input
+            type="text"
+            id="regStudentId"
+            placeholder="เลขประจำตัวนักเรียน"
+          />
+          <input type="password" id="regPassword" placeholder="ตั้งรหัสผ่าน" />
+          <p
+            style="
+              font-size: 0.75rem;
+              color: #666;
+              margin: -5px 0 10px 0;
+              text-align: left;
+            "
+          >
+            *อักษรภาษาอังกฤษอย่างน้อย 5 ตัว และตัวเลข 1 ตัว
+          </p>
+          <input
+            type="password"
+            id="regConfirmPassword"
+            placeholder="ยืนยันรหัสผ่าน"
+          />
+          <button class="btn-primary" onclick="handleRegister()">
+            ยืนยันการลงทะเบียน
+          </button>
+          <p style="margin-top: 15px; font-size: 0.9rem">
+            มีบัญชีแล้ว? <a href="#" onclick="showLogin()">เข้าสู่ระบบ</a>
+          </p>
+        </div>
+
+        <!-- Success Card -->
+        <div
+          id="successCard"
+          class="login-card hidden"
+          style="text-align: center"
+        >
+          <h2 style="color: var(--success-color)">ลงทะเบียนสำเร็จ!</h2>
+          <p>นี่คือรหัสรับของของคุณ</p>
+          <div
+            style="
+              background: #fff0f3;
+              padding: 20px;
+              margin: 20px 0;
+              border-radius: 10px;
+              font-size: 2rem;
+              font-weight: bold;
+              color: var(--primary-color);
+              letter-spacing: 2px;
+              border: 2px dashed var(--accent-color);
+            "
+            id="displayReturnId"
+          >
+            ------
+          </div>
+          <p style="color: #e74c3c; font-weight: bold">
+            โปรดจำไว้ จด หรือ แคปหน้าจอ
+          </p>
+          <button class="btn-primary" onclick="closeSuccessCard()">ตกลง</button>
+        </div>
+      </div>
+
+      <!-- Scroll Indicator -->
+      <div
+        class="scroll-indicator"
+        onclick="
+          document
+            .getElementById('howToUse')
+            .scrollIntoView({ behavior: 'smooth' })
+        "
+      >
+        <span>เลื่อนลงเพื่อดูวิธีใช้งาน</span>
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"
+          ></path>
+        </svg>
+      </div>
+
+      <!-- How To Use Section -->
+      <div id="howToUse" class="how-to-section">
+        <div class="how-to-container">
+          <h2 class="how-to-title">วิธีใช้งาน</h2>
+          <div class="steps-grid">
+            <!-- Step 1 -->
+            <div class="step-card">
+              <div class="step-icon">🔐</div>
+              <div class="step-number">01</div>
+              <div class="step-content">
+                <h3>เข้าสู่ระบบ</h3>
+                <p>
+                  เข้าสู่ระบบด้วยบัญชีนักเรียนหรือสมัครสมาชิกใหม่
+                  เพื่อเริ่มใช้งานระบบแจ้งของหายและตรวจสอบสถานะ
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card">
+              <div class="step-icon">📢</div>
+              <div class="step-number">02</div>
+              <div class="step-content">
+                <h3>แจ้งของหาย</h3>
+                <p>
+                  กรอกรายละเอียดสิ่งของที่หาย
+                  พร้อมระบุสถานที่และเวลาที่เห็นล่าสุด และอัปโหลดรูปภาพประกอบ
+                  (ถ้ามี)
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card">
+              <div class="step-icon">🎁</div>
+              <div class="step-number">03</div>
+              <div class="step-content">
+                <h3>รอรับของคืน</h3>
+                <p>
+                  ตรวจสอบสถานะของหายของคุณ หากมีการพบเจอและส่งคืน
+                  สถานะจะถูกอัปเดตและสามารถติดต่อขอรับคืนได้ทันที
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mainPage" class="main-container">
+      <div class="header">
+        <div style="display: flex; align-items: center; gap: 15px">
+          <img
+            src="logo/624064616_1579220146676651_1747012832823948252_n.jpg"
+            alt="Logo"
+            class="site-logo-small"
+          />
+          <h1 style="margin: 0">LOST & FOUND</h1>
+        </div>
+        <div>
+          <span id="userDisplay" style="margin-right: 15px"></span>
+          <button
+            id="btnLogin"
+            onclick="showLogin()"
+            class="btn-primary"
+            style="cursor: pointer; display: none"
+          >
+            Login
+          </button>
+          <button
+            id="btnLogout"
+            onclick="handleLogout()"
+            class="btn-secondary"
+            style="cursor: pointer; display: none"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div class="input-section">
+        <input type="text" id="itemName" placeholder="Info (รายละเอียด)" />
+        <input
+          type="text"
+          id="itemLocation"
+          placeholder="Place (สถานที่ที่เห็นล่าสุด / ทำหาย)"
+        />
+        <div class="input-group">
+          <label
+            for="itemFoundTime"
+            style="
+              display: block;
+              font-size: 0.8rem;
+              color: #64748b;
+              margin-bottom: 5px;
+            "
+            >เวลาที่เห็นล่าสุด</label
+          >
+          <input
+            type="datetime-local"
+            id="itemFoundTime"
+            title="เวลาที่เห็นล่าสุด"
+            style="width: 100%"
+          />
+        </div>
+        <input
+          type="file"
+          id="itemImage"
+          accept="image/*"
+          style="display: none"
+          onchange="
+            document.getElementById('fileName').innerText = this.files[0].name
+          "
+        />
+        <div class="action-buttons">
+          <button
+            class="btn-upload"
+            onclick="document.getElementById('itemImage').click()"
+          >
+            📸 <span id="fileName">เลือกรูป</span>
+          </button>
+          <button class="btn-save" onclick="saveData()">บันทึกข้อมูล</button>
+        </div>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <button class="filter-btn active" onclick="filterItems('all', this)">
+          ทั้งหมด
+        </button>
+        <button class="filter-btn" onclick="filterItems('lost', this)">
+          ของหาย
+        </button>
+        <button class="filter-btn" onclick="filterItems('found', this)">
+          หาเจ้าของ
+        </button>
+        <button class="filter-btn" onclick="filterItems('waiting', this)">
+          รอรับคืน
+        </button>
+        <button class="filter-btn" onclick="filterItems('returned', this)">
+          คืนแล้ว
+        </button>
+        <button
+          class="filter-btn"
+          onclick="loadItems()"
+          style="
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+          "
+        >
+          🔄 รีเฟรช
+        </button>
+      </div>
+
+      <!-- New Grid Layout -->
+      <div id="itemGrid" class="item-grid"></div>
+
+      <!-- Old Table Removed -->
+    </div>
+
+    <!-- Update Found Info Modal -->
+    <div id="updateModal" class="modal hidden">
+      <div class="modal-content">
+        <h2>อัปเดตข้อมูลที่พบ</h2>
+        <input type="hidden" id="updateLostId" />
+
+        <label>เวลาที่พบ:</label>
+        <input type="datetime-local" id="updateFoundTime" />
+
+        <label>สถานที่ที่พบ:</label>
+        <input type="text" id="updateFoundPlace" placeholder="ระบุสถานที่" />
+
+        <label>สถานะการคืน:</label>
+        <select id="updateFoundStatus">
+          <option value="รอการคืน">รอการคืน</option>
+          <option value="คืนแล้ว">คืนแล้ว</option>
+          <option value="ยังไม่พบ">ยังไม่พบ</option>
+        </select>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px">
+          <button class="btn-primary" onclick="submitFoundUpdate()">
+            บันทึก
+          </button>
+          <button class="btn-secondary" onclick="closeUpdateModal()">
+            ยกเลิก
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Image Modal -->
+    <div id="imageModal" class="modal hidden" onclick="closeImageModal()">
+      <span class="close-modal">&times;</span>
+      <img class="modal-content-img" id="fullImage" />
+    </div>
+
+    <!-- Return Code Modal -->
+    <div id="returnModal" class="modal hidden">
+      <div class="modal-content">
+        <h2>กรอกรหัสรับคืน</h2>
+        <p>กรุณากรอกรหัสรับคืน 6 หลักของคุณ</p>
+        <input
+          type="text"
+          id="returnIdInput"
+          placeholder="รหัสรับคืน"
+          maxlength="6"
+          style="
+            text-align: center;
+            letter-spacing: 5px;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+          "
+        />
+        <div style="display: flex; gap: 10px; margin-top: 20px">
+          <button class="btn-primary" onclick="submitReturnRequest()">
+            ตกลง
+          </button>
+          <button class="btn-secondary" onclick="closeReturnModal()">
+            ยกเลิก
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Countdown Modal -->
+    <div id="countdownModal" class="modal hidden">
+      <div class="modal-content" style="text-align: center">
+        <div
+          class="success-icon"
+          style="
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 20px;
+          "
+        >
+          ✓
+        </div>
+        <h2>กรอกรหัสรับคืนสำเร็จ</h2>
+        <p>โปรดยื่นหน้าจอนี้ให้เจ้าหน้าที่ดูภายใน</p>
+        <div
+          class="countdown-timer"
+          id="countdownTimer"
+          style="
+            font-size: 5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+          "
+        >
+          60
+        </div>
+        <p>วินาที</p>
+        <p
+          id="verificationStatus"
+          style="color: var(--text-secondary); margin-top: 10px"
+        >
+          กำลังรอการยืนยันจากเจ้าหน้าที่...
+        </p>
+      </div>
+    </div>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>
